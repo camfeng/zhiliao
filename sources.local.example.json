@@ -1,0 +1,13 @@
+{
+  "ai_archive": "examples/materials.jsonl",
+  "ai_vault": "examples/vault",
+  "monitor_root": "local-sources/monitor",
+  "snapshot_root": "local-sources/exports",
+  "monitor_skill": "",
+  "monitor_projects": {},
+  "capture_enabled": false,
+  "accounts": {
+    "ai": {"name": "我的主账号", "description": "面向希望学习内容创作的个人，记录真实实践、过程和待验证的判断。"},
+    "parenting": {"name": "我的第二账号", "description": "独立管理另一个账号的材料和稿件，不与主账号混用本人经历。"}
+  }
+}

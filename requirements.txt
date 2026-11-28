@@ -1,0 +1,3 @@
+# macOS/Linux core uses the Python standard library.
+# Windows needs an IANA timezone database for zoneinfo.
+tzdata; sys_platform == "win32"

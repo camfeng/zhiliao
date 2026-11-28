@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>知料 · 本地内容创作工作台</title>
+  <meta name="description" content="把收藏过的好内容，变成下一次创作的材料。本地内容创作工作台。">
+  <link rel="stylesheet" href="/style.css?v=20261126-foreground">
+  <script src="/topics.js?v=20261126-foreground" defer></script>
+  <script src="/app.js?v=20261127-generation-progress" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="知料首页"><span class="brand-symbol">知</span><span>知料<small>CAM’S KNOWLEDGE STUDIO</small></span></a>
+      <label class="project-label" for="project">当前内容账号</label>
+      <select id="project"><option value="ai">我的主账号</option><option value="parenting">我的第二账号</option></select>
+      <nav aria-label="工作区">
+        <button class="nav active" data-view="library"><span>▦</span> 素材库 <b id="nav-count">—</b></button>
+        <button class="nav" data-view="ask"><span>⌕</span> 问资料</button>
+        <button class="nav" data-view="creation"><span>✦</span> 创作</button>
+        <button class="nav" data-view="connect"><span>⊕</span> 采集与接入</button>
+      </nav>
+      
+      <div class="sidebar-footer"><span class="local-dot"></span> 本机保存<small>原文有出处，创作有依据。</small><span class="avatar">知</span> 我的内容工作台</div>
+    </aside>
+
+    <main>
+      <header class="topbar"><span id="breadcrumb">工作区 / 素材库</span><div><span class="local-tag">本地知识库</span><button id="refresh" class="plain">↻ 刷新本地素材</button></div></header>
+      <div class="content">
+        <div id="creation-modes" hidden><h1>创作</h1><div class="tabs creation-mode-tabs" aria-label="创作用法"><button type="button" class="tab" data-view="studio">先找方向</button><button type="button" class="tab" data-view="selected">按题推进</button></div></div>
+        <section class="view" id="view-library">
+          <div class="page-heading"><div><p class="eyebrow">COLLECT. CONNECT. CREATE.</p><h1>让好内容，接上你的下一次创作。</h1><p class="subtle">同行怎么做、自己想过什么、已经发过什么，分开找，也能一起用。</p></div><button class="primary" data-goto="connect">＋ 接入材料</button></div>
+          <div id="stats" class="stats"></div>
+          <form id="search-form" class="search-box"><span>⌕</span><input id="search" placeholder="搜原题、原话、作者，试试「AI 剪辑」" autocomplete="off" aria-label="搜索素材"><button class="primary" type="submit">搜索素材</button></form>
+          <div class="search-hint">搜标题、逐字稿和已采集评论。加引号查原话，例如“一键成片”。互动数为历史快照。</div>
+          <div class="category-row"><div class="tabs category-tabs" id="category-tabs" aria-label="素材分类"></div></div><p id="category-description" class="category-description"></p><div class="filter-row"><span class="filter-caption">进一步筛选</span><div class="filter-selects"><select id="creator" aria-label="筛选对标账号" class="hidden"><option value="">全部对标账号</option></select><select id="kind-filter" aria-label="筛选材料形式"><option value="">全部形式</option><option value="video">视频</option><option value="note">图文笔记</option></select><select id="body-filter" aria-label="筛选逐字稿状态"><option value="">全部原文状态</option><option value="available">有正文</option><option value="missing">缺少逐字稿</option></select><select id="sort" aria-label="排序"><option value="relevance">相关优先</option><option value="recent">作品时间</option><option value="likes">点赞快照</option></select></div></div>
+          <div class="results-heading"><strong id="results-label">正在读取材料…</strong><span>点开卡片，核对完整原文</span></div>
+          <div id="cards" class="card-grid"></div><div id="pagination" class="pagination"></div>
+        </section>
+
+        <section class="view hidden" id="view-ask">
+          <div class="page-heading"><div><p class="eyebrow">START WITH A QUESTION</p><h1>带着问题，回到材料里。</h1><p class="subtle">AI 阅读当前账号的知识库，综合回答，并列出可以回看的原文依据。</p></div><span id="ai-status" class="badge">正在检查 AI 连接</span></div>
+          <form id="ask-form" class="ask-box"><label for="question">这次想弄清楚什么？</label><textarea id="question" rows="3" placeholder="例如：这些博主怎么讲 AI 剪辑？哪些做法有实操依据？"></textarea><div><label class="check-label"><input type="checkbox" id="ask-selected"> 只查星标收藏（AI 最多读 24 条）</label><div class="action-group"><button type="button" class="secondary" id="search-evidence">只查原文</button><button class="primary" id="ask-submit">让 AI 回答</button></div></div></form>
+          <div class="suggestions"><button data-question="AI 剪辑">AI 剪辑怎么做</button><button data-question="知识库">知识库的实际用法</button><button data-question="获客">内容怎么接上获客</button></div>
+          <div id="ask-results"><div class="empty"><span>⌕</span><h3>从一个具体的问题开始</h3><p>回答保留来源引用；证据不够时，会列出还缺少什么。</p></div></div>
+        </section>
+
+        <section class="view hidden" id="view-studio">
+          <p class="subtle mode-intro">还没有确定题目，就先找值得做的方向。选中一个方向后，存为选题继续分析和写稿。</p>
+          <div class="studio-grid"><form id="creation-form" class="panel creation-form"><h2>找选题方向</h2><select id="creation-kind" hidden aria-label="创作类型"><option value="topics">构思新选题</option></select><p class="creation-help" id="creation-help">结合你的点子和参考作品提出新角度。选中方向后，可以存为选题继续做。</p><div id="reference-selection" class="reference-selection" hidden><label>要分析的原作</label><div id="reference-chosen"></div><button class="secondary" id="reference-open" type="button">查找原作</button></div><label for="creation-brief" id="creation-brief-label">主题和具体要求</label><textarea id="creation-brief" rows="4" placeholder="例如：围绕一个人用 AI 做内容，找出适合我实测的选题。" required></textarea><label for="creation-experience">我自己的真实经历和材料</label><textarea id="creation-experience" rows="4" placeholder="写你确实做过的过程、结果、观点；没有的留空，AI 会说明缺口。"></textarea><label class="check-label"><input type="checkbox" id="creation-selected"> 使用当前账号的星标收藏</label><p id="creation-selection-count" class="fine"></p><button class="primary" type="submit" id="creation-submit">生成选题方向</button><p class="fine">生成结果属于 AI 分析或待确认草稿。原文和已认可稿件保持独立。</p></form><section class="panel exploration-output"><div class="section-heading"><h2>选题方向</h2><select id="exploration-version" aria-label="查看创作版本" hidden></select></div><p id="exploration-status" class="artifact-status" role="status"></p><div id="exploration-current"></div><details id="exploration-processing" class="processing-records"><summary>处理记录</summary><div class="section-heading"><h3 id="history-heading">探索记录</h3><button class="plain" id="refresh-jobs">刷新</button></div><p class="subtle" id="history-description">这里保留选题构思的执行记录，也能查看此前的口播稿和参考分析。</p><div class="history-filters"><select id="job-filter" aria-label="筛选结果类型"><option value="creation">探索结果</option><option value="topics">选题</option><option value="draft">口播稿</option><option value="dissect">参考作品分析</option><option value="ask">问答记录</option><option value="capture">采集记录</option><option value="all">全部记录</option></select><label class="check-label"><input id="show-test-jobs" type="checkbox"> 显示测试记录</label></div><div id="jobs-list" class="jobs-list"></div></details></section></div>
+        </section>
+
+        <section class="view hidden" id="view-selected">
+          <div class="page-heading"><p class="subtle">输入题名，系统先找相关材料，再分析和写稿。</p><button class="primary" id="topic-new">＋ 新建选题</button></div>
+          <div id="topic-empty" class="panel"><h2>正在读取选题…</h2></div>
+          <div id="topic-workspace" class="topic-layout" hidden>
+            <section class="topic-list-panel"><h2>选题列表</h2><div id="topic-list"></div></section>
+            <section class="topic-sheet" id="topic-sheet">
+              <label for="topic-title">选题名称</label>
+              <input id="topic-title" maxlength="180" autocomplete="off">
+              <section class="topic-discovery"><div class="section-heading"><h2>先找创作依据</h2><button class="secondary" id="topic-find">按题找材料</button></div><p id="topic-find-status" class="fine" role="status">系统会查找相关点子、对标原作和已发作品，筛选后放进本题。</p></section>
+              <h2 class="topic-materials-heading">本题材料</h2><div id="topic-materials"></div>
+              <section class="topic-ai-panel" aria-labelledby="topic-ai-heading">
+                <h2 id="topic-ai-heading">分析与写稿</h2>
+                <label for="topic-ai-brief">这次的具体要求（可选）</label>
+                <textarea id="topic-ai-brief" rows="2" placeholder="例如：先找出我有哪些真实材料，再写成给新手看的口播。"></textarea>
+                <div class="topic-ai-actions"><button class="secondary" id="topic-ai-analyze">分析本题材料</button><button class="primary" id="topic-ai-draft">用本题材料写稿</button></div>
+                <p class="fine" id="topic-ai-status" role="status">会先保存当前稿件，再把本题材料交给 AI。</p>
+              </section>
+              <section class="topic-artifact" id="topic-analysis"><div class="section-heading"><h2>选题分析</h2><select id="topic-analysis-version" aria-label="查看分析版本" hidden></select></div><p id="topic-analysis-status" class="artifact-status" role="status"></p><div id="topic-analysis-body"></div></section>
+              <section class="topic-artifact" id="topic-generated"><div class="section-heading"><h2>稿件</h2><select id="topic-draft-version" aria-label="查看稿件版本" hidden></select></div><p id="topic-draft-status" class="artifact-status" role="status"></p><div id="topic-generated-body"></div></section>
+              <section class="topic-writing" id="topic-writing"><h3>我的修改稿</h3><p class="fine">在这里保存你正在修改的版本，生成稿可在上方阅读、复制或下载。</p>
+              <div class="topic-draft-heading"><label for="topic-draft">我的草稿</label><span id="topic-save-status" role="status"></span></div>
+              <textarea id="topic-draft" rows="7" placeholder="确定要讲什么后，在这里写或修改稿件…"></textarea>
+              <div id="topic-conflict" class="topic-conflict" hidden><details><summary>查看工作台里的最新版本</summary><strong id="topic-server-title"></strong><pre id="topic-server-draft"></pre></details></div>
+              <div class="topic-save-actions"><button class="secondary" id="topic-save">保存草稿</button></div>
+              </section>
+              <details class="topic-ai-history processing-records" id="topic-processing"><summary>处理记录 <span id="topic-processing-count"></span></summary><div class="section-heading"><p class="fine">查看每次找材料、分析和写稿的状态，处理失败或重试。</p><button class="plain" id="topic-ai-refresh">刷新记录</button></div><div id="topic-ai-jobs" class="jobs-list"></div></details>
+            </section>
+          </div>
+          <details id="legacy-selections" class="panel"><summary>星标收藏 <span id="star-count"></span></summary>
+          <div class="section-heading"><p class="subtle">打开收藏的原文，可以把它放入选题。</p><button class="secondary" id="export-selected" disabled>导出收藏材料</button></div>
+          <div class="brief"><label for="brief-question">这次用这些材料做什么？</label><textarea id="brief-question" rows="2" placeholder="写下你要讲的事、自己的真实经历和希望 AI 帮忙的部分。"></textarea><div class="brief-actions"><p class="subtle">先把想借鉴的作品和自己的材料放在一起，再分析参考做法、构思新选题或写稿。</p><div class="action-group"><button class="secondary" id="batch-analyze" disabled>分析本页参考作品</button><button class="secondary" id="selected-to-studio" disabled>用这些材料创作</button></div></div></div>
+          <p class="subtle" id="selected-page-label"></p><div id="selected-cards" class="card-grid"></div><div id="selected-pagination" class="pagination"></div>
+          </details>
+        </section>
+
+        <section class="view hidden" id="view-connect">
+          <div class="page-heading"><div><p class="eyebrow">CONNECTED TO WHAT YOU ALREADY HAVE</p><h1>采集一次，持续复用。</h1><p class="subtle">粘贴抖音链接直接开始采集，正式结果入库后就能检索和分析。</p></div><button class="secondary" id="sync-vault">同步知识库材料</button></div>
+          <div class="coverage-summary" id="source-coverage">正在读取本地来源接入情况…</div>
+          <div class="connect-grid"><section class="panel"><h2>添加采集链接</h2><p class="subtle">支持整段分享文字；单条作品按指定作品处理。</p><p id="capture-status" class="fine" role="status"></p><form id="request-form"><label for="request-url">作品或博主主页</label><textarea id="request-url" rows="3" placeholder="粘贴抖音分享链接或整段分享文字" required></textarea><label for="request-note">想研究什么</label><input id="request-note" placeholder="例如：他的知识库结构、检索与问答"><div class="action-group"><button class="primary" type="submit" id="capture-submit">开始采集</button><button class="secondary" type="button" id="save-request">仅保存链接</button></div></form><p class="fine">需使用已有登录状态。登录、验证码或页面限制会显示具体原因；采集成功以正式产物入库为准。</p><h3>采集记录</h3><div id="requests"></div></section><section class="panel"><h2>已连接的本地来源</h2><div id="sources"></div><h3>持续更新</h3><form id="settings-form" class="settings-form"><label class="check-label"><input type="checkbox" id="auto-refresh"> 自动刷新本地素材（两个账号）</label><label class="check-label"><input type="checkbox" id="auto-analyze"> 当前账号新材料入库后自动拆解</label><label class="check-label"><input type="checkbox" id="auto-capture"> 允许维护任务检查当前账号关注博主的新作品</label><p class="fine" id="settings-detail"></p><button id="settings-submit" class="secondary" type="submit" disabled>保存更新设置</button></form><h3>数据说明</h3><div id="warnings"></div><p class="fine">现有源文件只读，选材、笔记与 AI 结果保存在本工作台。</p></section></div>
+          <details class="panel" id="materials-admin"><summary>创作辅助资料与资料管理</summary><p class="subtle admin-intro">方法、数据与复盘供问库和 AI 创作按需查找。来源目录用于回查原始合集，旧版资料用于追溯改动；这些内容不放进素材首页。</p><div class="tabs admin-tabs" id="admin-tabs"><button type="button" class="tab active" data-admin-category="resource">创作依据</button><button type="button" class="tab" data-admin-category="system">来源目录与维护</button><button type="button" class="tab" data-admin-category="archive">旧版资料</button></div><p class="subtle" id="admin-description"></p><div class="card-grid" id="admin-cards"></div><div class="pagination" id="admin-pagination"></div></details><details class="panel import-panel"><summary>导入已有文件</summary><p class="subtle">如果你手上已有采集结果或笔记，可以导入 JSON 或 Markdown。平时发现新视频，直接在上面粘贴链接即可。</p><label class="button secondary" for="import-file">选择 JSON / Markdown 文件</label><input type="file" id="import-file" accept=".json,.md,.markdown" hidden></details><section class="panel"><div class="section-heading"><h2>采集进度与结果</h2><button class="plain" id="view-capture-history">查看全部采集记录</button></div><div id="capture-jobs"></div></section><details class="panel"><summary>查看 Skill 历史采集队列</summary><div id="pending"></div></details>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="topic-compose"><div class="reader-top"><strong id="topic-compose-label">新建选题</strong><button id="topic-compose-close" class="icon-button" aria-label="关闭">✕</button></div>
+    <form id="topic-compose-form"><p id="topic-source-name" class="subtle" hidden></p>
+      <div id="topic-target-field" hidden><label for="topic-target">放入哪个选题</label><select id="topic-target"></select></div>
+      <div id="topic-name-field"><label for="topic-new-title">选题名称</label><input id="topic-new-title" maxlength="180" required placeholder="这条内容想讲什么？" autocomplete="off"></div>
+      <p id="topic-compose-error" role="status"></p>
+      <div class="dialog-actions"><button class="primary" type="submit" id="topic-create-submit">创建选题</button><button class="primary" type="submit" id="topic-assign-submit" hidden>加入选题</button></div>
+    </form>
+  </dialog>
+  <dialog id="topic-picker"><div class="reader-top"><strong id="topic-picker-title">添加本题材料</strong><button id="topic-picker-close" class="icon-button" aria-label="关闭">✕</button></div>
+    <form id="topic-search"><input id="topic-query" type="search" placeholder="搜原题、原话或作者" aria-label="搜索材料"><button class="secondary">搜索</button></form>
+    <div id="topic-results" aria-live="polite"></div><div id="topic-picker-pages" class="pagination"></div>
+  </dialog>
+  <dialog id="explore-topic-dialog"><div class="reader-top"><strong>存为选题继续</strong><button id="explore-topic-close" class="icon-button" aria-label="关闭">✕</button></div><form id="explore-topic-form"><label for="explore-topic-title">选题名称</label><input id="explore-topic-title" maxlength="180" required autocomplete="off"><p class="fine">本次结果和有出处的参考会一起留在选题里。</p><p id="explore-topic-error" role="status"></p><button id="explore-topic-submit" class="primary" type="submit">保存并继续</button></form></dialog>
+  <dialog id="reference-picker"><div class="reader-top"><strong>选择要分析的原作</strong><button class="icon-button" id="reference-close" aria-label="关闭">✕</button></div><form id="reference-search"><input id="reference-query" type="search" placeholder="搜原题、原话或作者" aria-label="查找原作"><select id="reference-category" aria-label="原作来源"><option value="peer">对标账号</option><option value="published">我的已发作品</option></select><button class="secondary" type="submit">查找</button></form><p class="fine">点「查看原文」核对内容，点「选择这篇」带回创作页。</p><div id="reference-results" aria-live="polite"></div><div id="reference-pages" class="pagination"></div></dialog>
+  <dialog id="reader"><div class="reader-top"><span id="reader-label">原文阅读</span><button id="close-reader" class="icon-button" aria-label="关闭原文">✕</button></div><div id="reader-body"></div></dialog>
+  <dialog id="export-dialog"><div class="reader-top"><strong>创作材料包已准备好</strong><button id="close-export" class="icon-button" aria-label="关闭材料包">✕</button></div><p class="subtle">复制到当前 Codex 对话继续分析，或下载留存。材料保持原文，不自动改写。</p><textarea id="export-text" rows="16" readonly aria-label="创作材料 Markdown"></textarea><div class="dialog-actions"><button class="secondary" id="copy-export">复制给 Codex</button><button class="primary" id="download-export">下载 Markdown</button></div></dialog>
+  <dialog id="job-dialog"><div class="reader-top"><span id="job-dialog-label">AI 任务</span><button class="icon-button" id="close-job" aria-label="关闭任务">✕</button></div><div id="job-dialog-body"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
